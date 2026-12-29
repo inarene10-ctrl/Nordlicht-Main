@@ -71,14 +71,77 @@ label input,label textarea{margin-top:4px;color:var(--text)}
 header{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 main{padding-bottom:calc(60px + env(safe-area-inset-bottom));padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
 #verbindung:empty{display:none}
+#intro{position:fixed;inset:0;z-index:50;background:#070b1a;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;animation:introWeg .6s ease 2.8s forwards}
+#intro.weg{animation:introWeg .3s ease forwards}
+#intro i{position:absolute;left:-60%;width:220%;height:90px;border-radius:50%;filter:blur(28px);opacity:.65;animation:streifen 3s ease-in-out infinite alternate}
+#intro i:nth-of-type(1){top:14%;background:linear-gradient(90deg,transparent,var(--gruen),transparent)}
+#intro i:nth-of-type(2){top:32%;background:linear-gradient(90deg,transparent,var(--tuerkis),transparent);animation-delay:-2s}
+#intro i:nth-of-type(3){top:58%;background:linear-gradient(90deg,transparent,var(--violett),transparent);animation-delay:-1s}
+#intro i:nth-of-type(4){top:76%;background:linear-gradient(90deg,transparent,var(--pink),transparent);animation-delay:-2.6s}
+@keyframes streifen{from{transform:translate(-18%,-30px) rotate(-16deg)}to{transform:translate(18%,45px) rotate(-6deg) scaleY(1.5)}}
+#intro svg{position:relative;width:min(48vw,220px);filter:drop-shadow(0 0 18px var(--tuerkis));animation:schweben 1.4s ease-in-out 1.3s infinite alternate}
+#intro path{fill:none;stroke:#fff;stroke-width:13;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:100;stroke-dashoffset:100;animation:zeichnenN 1.3s ease-in-out .2s forwards}
+@keyframes zeichnenN{to{stroke-dashoffset:0}}
+@keyframes schweben{to{transform:translateY(-10px) scale(1.06)}}
+#intro .logo{position:relative;margin-top:24px;font-size:2rem;letter-spacing:6px;opacity:0;animation:auftauchen .8s ease 1.2s forwards}
+@keyframes auftauchen{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes introWeg{to{opacity:0;visibility:hidden}}
+@media (prefers-reduced-motion:reduce){#intro{animation-delay:1s}#intro *{animation:none!important;opacity:1;stroke-dashoffset:0!important}#intro i{opacity:.4}}
+#botKnopf{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:20;border-radius:99px;box-shadow:0 4px 24px rgba(47,217,232,.45)}
+#bot{position:fixed;right:12px;left:12px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:20;max-width:380px;margin-left:auto;height:min(65vh,520px);display:flex;flex-direction:column;padding:12px;background:#111830}
+#botVerlauf{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding-bottom:8px}
+.blase{background:var(--nacht);border:1px solid var(--rand);border-radius:14px;padding:10px 12px;align-self:flex-start;max-width:100%;overflow-wrap:anywhere;white-space:pre-wrap}
+.blase.ich{align-self:flex-end;border-color:var(--tuerkis)}
+.blase .befehle{margin-top:8px;white-space:normal}
+#botForm{display:flex;gap:8px}
+#botForm input{min-width:0}
+#botForm button{flex-shrink:0;white-space:nowrap}
+main{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
+/* ---- Design: dunkler Client-Stil ---- */
+:root{--nacht:#10131f;--karte:#181d2e;--rand:#2a3350;--text:#eef2ff;--leise:#a7b0c8;--gruen:#66ba8a;--tuerkis:#72cfd4;--violett:#a27cf5;--pink:#e2607a;--blau:#72c8f5;--verlauf:linear-gradient(90deg,#a27cf5,#72c8f5)}
+body{background:linear-gradient(110deg,#10131f 35%,#1c2340 75%,#232d52) fixed}
+.himmel i{opacity:.12}
+header{background:rgba(16,19,31,.94);border-image:none;border-bottom:1px solid var(--rand)}
+.marke{display:flex;align-items:center;gap:10px}
+.zeichen{width:38px;height:38px;flex-shrink:0}
+.logo{background:var(--verlauf);-webkit-background-clip:text;background-clip:text;letter-spacing:1px}
+nav{background:var(--karte);border:1px solid var(--rand);border-radius:10px;padding:4px}
+nav button{border:0;border-radius:7px;padding:7px 22px}
+nav button[aria-selected=true]{color:#fff;background:#2b3558;box-shadow:inset 0 -3px 0 var(--blau)}
+#spielerName{border-radius:8px;background:var(--karte)}
+.banner{display:flex;gap:16px;align-items:center;padding:18px;margin-bottom:18px;background:linear-gradient(100deg,#111522,#232d52);border:1px solid var(--rand);border-radius:12px}
+.banner .gross{width:72px;height:72px}
+.banner small{color:var(--leise);font-weight:700;letter-spacing:2px;font-size:.68rem}
+.banner h1{margin:2px 0;font-size:1.5rem;line-height:1.2}
+.banner h1 span{background:var(--verlauf);-webkit-background-clip:text;background-clip:text;color:transparent}
+.banner p{color:var(--leise);font-size:.9rem}
+.karte,#bot{background:var(--karte);border-radius:10px}
+details.karte{transition:border-color .15s}
+details.karte:hover,details.karte[open]{border-color:#46578a}
+input,textarea{background:#0d101a;border-radius:8px}
+input:focus,textarea:focus,button:focus-visible{outline-color:var(--blau)}
+.knopf{background:var(--verlauf);color:#0d101a;border-radius:8px}
+.knopf.zweit{background:#2b3558;color:var(--text)}
+.knopf.weg{background:var(--pink);color:#fff}
+#botKnopf{border-radius:10px;box-shadow:0 6px 24px rgba(0,0,0,.5)}
+.befehle code{color:var(--blau)}
+.blase{background:#10131f}
+#intro{--gruen:#66ba8a;--tuerkis:#72cfd4;--violett:#a27cf5;--pink:#72c8f5;background:linear-gradient(120deg,#10131f 45%,#232d52)}
+#intro svg{filter:drop-shadow(0 0 18px #72c8f5)}
+#intro .logo{background:linear-gradient(90deg,#a27cf5,#72c8f5);-webkit-background-clip:text;background-clip:text;letter-spacing:6px}
 </style>
 </head>
 <body>
+<div id="intro" aria-hidden="true" onclick="this.classList.add('weg')">
+  <i></i><i></i><i></i><i></i>
+  <svg viewBox="0 0 100 100"><path pathLength="100" d="M22 84V16L78 84V16"/></svg>
+  <div class="logo">NORDLICHT</div>
+</div>
 <div class="himmel"><i></i><i></i><i></i></div>
 
 <header>
   <div class="leiste">
-    <div class="logo">NORDLICHT</div>
+    <div class="marke"><svg class="zeichen" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="20" fill="#152336"/><path d="M10 100L50 56l40 44z" fill="#171d29"/><path d="M2 34Q50 98 98 34V12Q50 66 2 12z" fill="#66ba8a"/><path d="M2 24Q50 80 98 24V9Q50 54 2 9z" fill="#72cfd4"/><path d="M4 13Q50 58 96 13" stroke="#8ff0ea" stroke-width="5" fill="none"/><path class="n" pathLength="100" d="M36 78V46L64 78V46" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg><div class="logo">NORDLICHT</div></div>
     <nav role="tablist">
       <button type="button" role="tab" data-tab="wiki">Wiki</button>
       <button type="button" role="tab" data-tab="admin">Admin</button>
@@ -90,7 +153,7 @@ main{padding-bottom:calc(60px + env(safe-area-inset-bottom));padding-left:max(16
 <main>
   <div class="meldung" id="verbindung" role="alert"></div>
   <section id="wiki">
-    <h1>Wiki</h1>
+    <div class="banner"><svg class="zeichen gross" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="20" fill="#152336"/><path d="M10 100L50 56l40 44z" fill="#171d29"/><path d="M2 34Q50 98 98 34V12Q50 66 2 12z" fill="#66ba8a"/><path d="M2 24Q50 80 98 24V9Q50 54 2 9z" fill="#72cfd4"/><path d="M4 13Q50 58 96 13" stroke="#8ff0ea" stroke-width="5" fill="none"/><path class="n" pathLength="100" d="M36 78V46L64 78V46" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg><div><small>MINECRAFT JAVA · PAPER</small><h1><span>NORDLICHT</span> Wiki</h1><p>Anleitungen, Commands und eure Fragen an einem Ort.</p></div></div>
     <input type="search" id="suche" placeholder="Wiki durchsuchen …" aria-label="Wiki durchsuchen">
     <div class="wiki" id="wikiListe"></div>
   </section>
@@ -122,6 +185,12 @@ main{padding-bottom:calc(60px + env(safe-area-inset-bottom));padding-left:max(16
     </div>
   </section>
 </main>
+
+<button type="button" id="botKnopf" class="knopf" aria-expanded="false">Wiki-Bot</button>
+<div id="bot" class="karte" role="dialog" aria-label="Wiki-Bot" hidden>
+  <div id="botVerlauf" aria-live="polite"><div class="blase">Hallo! Ich suche für dich im Nordlicht-Wiki. Was möchtest du wissen?</div></div>
+  <form id="botForm"><input id="botFrage" maxlength="200" placeholder="z. B. Wie komme ich zum Spawn?" aria-label="Frage an den Wiki-Bot" autocomplete="off"><button class="knopf">Los</button></form>
+</div>
 
 <script>
 "use strict";
@@ -329,7 +398,17 @@ $("login").onsubmit = async e => {
     if (!eingerichtet) throw new Error("Firebase ist noch nicht eingetragen.");
     const res = await fetch(LOGIN_URL + API_KEY, { method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email: ADMIN_MAIL, password: $("passwort").value, returnSecureToken: true }) });
-    if (!res.ok) throw new Error("Anmeldung fehlgeschlagen. Passwort prüfen.");
+    if (!res.ok) {
+      const code = (await res.json().catch(() => ({}))).error?.message || "Fehler " + res.status;
+      const gruende = [
+        [/INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_NOT_FOUND/, "Passwort falsch, oder der Benutzer " + ADMIN_MAIL + " fehlt in Firebase."],
+        [/OPERATION_NOT_ALLOWED|PASSWORD_LOGIN_DISABLED/, "In Firebase ist Email/Password nicht aktiviert."],
+        [/CONFIGURATION_NOT_FOUND/, "In Firebase ist Authentication noch nicht eingerichtet."],
+        [/TOO_MANY_ATTEMPTS/, "Zu viele Versuche. Bitte warte ein paar Minuten."],
+      ];
+      const grund = gruende.find(([muster]) => muster.test(code));
+      throw new Error("Anmeldung fehlgeschlagen. " + (grund ? grund[1] : "") + " (" + code + ")");
+    }
     token = (await res.json()).idToken;
     $("login").hidden = true; $("panel").hidden = false;
     zeichnen();
@@ -380,6 +459,55 @@ $("wikiForm").onsubmit = async e => {
   knopf.disabled = false;
 };
 $("suche").oninput = zeichneWiki;
+
+// ----- Wiki-Bot: durchsucht die Einträge, keine echte KI -----
+const FUELL = new Set("wie was wo wann wer warum ich du er sie es wir ihr der die das den dem ein eine einen einem und oder ist sind bin kann kannst mein meine dein zum zur zu in im an am auf mit für von man bitte hallo gibt geht komme mache machen bekomme finde nicht auch mir mich".split(" "));
+const woerter = t => (t.toLowerCase().match(/[a-zäöüß0-9]+/g) || []).filter(w => w.length > 1 && !FUELL.has(w));
+function passt(a, b) { return a === b || (Math.min(a.length, b.length) >= 4 && (a.startsWith(b) || b.startsWith(a))); }
+function suche(frage) {
+  const gesucht = woerter(frage);
+  return wikiListe().map(w => {
+    const felder = [[woerter(w.titel), 5], [woerter((w.befehle || []).join(" ")), 3], [woerter(w.text), 1]];
+    const punkte = gesucht.reduce((summe, g) => summe + Math.max(0, ...felder.map(([liste, wert]) => liste.some(x => passt(x, g)) ? wert : 0)), 0);
+    return { w, punkte };
+  }).filter(t => t.punkte > 0).sort((a, b) => b.punkte - a.punkte);
+}
+function blase(text, klasse = "") {
+  const el = neu("div", text, "blase " + klasse);
+  $("botVerlauf").append(el);
+  return el;
+}
+function antworten(frage) {
+  const treffer = suche(frage);
+  if (!treffer.length) return blase("Dazu finde ich nichts im Wiki. Versuch ein anderes Stichwort oder stell deine Frage unter einem Artikel.");
+  const w = treffer[0].w, el = blase("");
+  el.append(neu("b", w.titel), neu("div", w.text.length > 500 ? w.text.slice(0, 500) + " …" : w.text));
+  if (w.befehle?.length) el.append(befehlBereich(w.befehle));
+  const auf = neu("button", "Artikel öffnen", "knopf zweit");
+  auf.type = "button";
+  auf.onclick = () => {
+    zeigeTab("wiki"); $("suche").value = ""; offen.add(w.id); zeichneWiki(); botZeigen(false);
+    [...$("wikiListe").querySelectorAll("details")].find(d => d.querySelector("summary").textContent === w.titel)?.scrollIntoView();
+  };
+  el.append(auf);
+  if (treffer.length > 1) el.append(neu("div", "Vielleicht auch: " + treffer.slice(1, 4).map(t => t.w.titel).join(", ")));
+  return el;
+}
+function botZeigen(an) {
+  $("bot").hidden = !an;
+  $("botKnopf").setAttribute("aria-expanded", an);
+  $("botKnopf").textContent = an ? "Schließen" : "Wiki-Bot";
+}
+$("botKnopf").onclick = () => botZeigen($("bot").hidden);
+$("botForm").onsubmit = e => {
+  e.preventDefault();
+  const frage = $("botFrage").value.trim();
+  if (!frage) return;
+  $("botFrage").value = "";
+  const meine = blase(frage, "ich");
+  antworten(frage);
+  $("botVerlauf").scrollTop = meine.offsetTop - $("botVerlauf").offsetTop;
+};
 
 zeigeTab("wiki");
 zeichnen();
