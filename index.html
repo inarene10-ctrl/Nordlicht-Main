@@ -216,6 +216,17 @@ h1,h2,h3,summary,nav button,.knopf,#botKnopf,#folie span,.banner small,.fragen b
 #menue button{flex:none;text-align:left}
 #menue button[aria-selected=true]{box-shadow:inset 4px 0 0 var(--blau)}
 @media (max-width:420px){.leiste{gap:8px;padding-left:12px;padding-right:12px}#spielerName{width:112px;padding-left:10px;padding-right:10px}.zeichen{width:34px;height:34px}}
+/* ---- Mini-Game ---- */
+#folie .spielbanner{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;width:100%;cursor:pointer;color:#fff;font-family:"Pixelify Sans",ui-monospace,monospace;background:linear-gradient(135deg,#1c2a52,#3a2a66 55%,#14454a);border:3px solid #05070d}
+.spielbanner small{letter-spacing:4px;color:#8ff0ea}
+.spielbanner strong{font-size:clamp(1.5rem,7vw,2.8rem);text-shadow:4px 4px 0 #05070d}
+.spielbanner em{font-style:normal;background:#5b86e5;padding:6px 14px;border:3px solid #05070d}
+#spiel{position:fixed;inset:0;z-index:40;background:#05070df2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) 10px 10px;font-family:"Pixelify Sans",ui-monospace,monospace}
+#spielKopf{display:flex;justify-content:space-between;align-items:center;gap:8px;width:min(100%,calc((100dvh - 110px)*2/3));min-width:280px;font-size:.9rem}
+#spielFeld{position:relative;width:min(100%,calc((100dvh - 110px)*2/3));min-width:200px}
+#leinwand{display:block;width:100%;height:auto;image-rendering:pixelated;touch-action:none;border:3px solid #2a3350}
+#spielInfo{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px;background:#0b0e17c0}
+#spielInfo strong{font-size:1.7rem}
 </style>
 </head>
 <body>
@@ -275,6 +286,7 @@ h1,h2,h3,summary,nav button,.knopf,#botKnopf,#folie span,.banner small,.fragen b
         </form>
       </div>
       <div class="zwei">
+        <div class="karte"><h2>Mini-Game</h2><p>Banner zum Spiel für alle anzeigen:</p><button type="button" id="spielSchalter" class="knopf">Spiel-Banner</button><div class="meldung" id="spielMeldung" role="status"></div></div>
         <div class="karte"><h2>Banner löschen</h2><div id="bannerAdmin"></div></div>
         <div class="karte"><h2>Wiki-Einträge löschen</h2><div id="wikiAdmin"></div></div>
       </div>
@@ -284,6 +296,11 @@ h1,h2,h3,summary,nav button,.knopf,#botKnopf,#folie span,.banner small,.fragen b
 </main>
 
 <button type="button" id="botKnopf" class="knopf" aria-expanded="false">Wiki-Bot</button>
+<div id="spiel" role="dialog" aria-label="Sternenfänger" hidden>
+  <div id="spielKopf"><span id="spielStand"></span><button type="button" id="spielZu" class="knopf zweit">Schließen</button></div>
+  <div id="spielFeld"><canvas id="leinwand" width="240" height="360"></canvas>
+    <div id="spielInfo"><strong id="spielTitel"></strong><p id="spielText"></p><button type="button" id="spielStart" class="knopf"></button></div></div>
+</div>
 <div id="bot" class="karte" role="dialog" aria-label="Wiki-Bot" hidden>
   <div id="botVerlauf" aria-live="polite"><div class="blase">Hallo! Ich suche für dich im Nordlicht-Wiki. Was möchtest du wissen?</div></div>
   <form id="botForm"><input id="botFrage" maxlength="200" placeholder="z. B. Wie komme ich zum Spawn?" aria-label="Frage an den Wiki-Bot" autocomplete="off"><button class="knopf">Los</button></form>
@@ -325,6 +342,7 @@ function verbinden(zweig) {
     if (teilweise) for (const [s, w] of Object.entries(data)) baum[zweig] = setze(baum[zweig], [...teile, ...s.split("/")], w);
     else baum[zweig] = setze(baum[zweig], teile, data);
     $("verbindung").textContent = "";
+    if (zweig === "banner") bannerGeladen = true;
     zeichnen();
   };
   quelle.addEventListener("put", e => empfangen(e, false));
@@ -465,19 +483,28 @@ function zeichneWiki() {
 
 // ----- Banner mit Zeitbalken -----
 let bannerStand = "", bannerNr = 0, ablauf = null;
-const bannerListe = () => Object.entries(baum.banner || {}).sort(([a], [b]) => a < b ? -1 : 1).map(([id, b]) => ({ ...b, id }));
+let bannerGeladen = false;
+const spielAn = () => bannerGeladen && (baum.banner || {})._spiel !== false;
+const bildBanner = () => Object.entries(baum.banner || {}).filter(([id]) => id !== "_spiel").sort(([a], [b]) => a < b ? -1 : 1).map(([id, b]) => ({ ...b, id }));
+const bannerListe = () => spielAn() ? [...bildBanner(), { id: "_spiel", spiel: true, dauer: 6 }] : bildBanner();
 function zeigeBanner(nr) {
   const liste = bannerListe();
   if (ablauf) { ablauf.onfinish = null; ablauf.cancel(); ablauf = null; }
-  if (!liste.length) return;
+  if (!liste.length) { $("folie").replaceChildren(); return; }
   bannerNr = (nr + liste.length) % liste.length;
   const b = liste[bannerNr];
   const link = /^https?:\/\//i.test(b.link || "") ? b.link : "";
   const rahmen = neu(link ? "a" : "div", "", "bild");
   if (link) { rahmen.href = link; rahmen.target = "_blank"; rahmen.rel = "noopener noreferrer"; }
-  const img = neu("img"); img.src = b.bild; img.alt = b.titel || "Banner"; rahmen.append(img);
+  const img = neu("img"); img.src = b.bild || ""; img.alt = b.titel || "Banner"; rahmen.append(img);
   if (b.titel) rahmen.append(neu("span", b.titel));
-  $("folie").replaceChildren(rahmen);
+  if (b.spiel) {
+    const karte = neu("button", "", "bild spielbanner");
+    karte.type = "button";
+    karte.append(neu("small", "MINI-GAME"), neu("strong", "Sternenfänger"), neu("em", "▶ Jetzt spielen"));
+    karte.onclick = spielOeffnen;
+    $("folie").replaceChildren(karte);
+  } else $("folie").replaceChildren(rahmen);
   [...$("striche").children].forEach((s, i) => s.firstChild.style.width = i < bannerNr ? "100%" : "0");
   const fuellung = $("striche").children[bannerNr].firstChild;
   ablauf = fuellung.animate([{ width: "0%" }, { width: "100%" }], { duration: (b.dauer || 6) * 1000, fill: "forwards" });
@@ -487,17 +514,20 @@ function zeichneBanner() {
   const liste = bannerListe(), stand = liste.map(b => b.id).join();
   const ziel = $("bannerAdmin");
   ziel.replaceChildren();
-  for (const b of liste) {
+  for (const b of bildBanner()) {
     const zeile = neu("div", "", "zeile"), img = neu("img", "", "mini");
     img.src = b.bild; img.alt = "";
     zeile.append(img, neu("span", (b.titel || "Ohne Titel") + " · " + b.dauer + " s"), loeschKnopf(() => schreiben("DELETE", "banner/" + b.id, undefined, true)));
     ziel.append(zeile);
   }
-  if (!liste.length) ziel.append(neu("p", "Noch keine Banner."));
+  if (!bildBanner().length) ziel.append(neu("p", "Noch keine Banner."));
+  $("spielSchalter").textContent = spielAn() ? "Spiel-Banner: AN" : "Spiel-Banner: AUS";
+  $("spielSchalter").setAttribute("aria-pressed", spielAn());
+  $("spielSchalter").className = "knopf" + (spielAn() ? "" : " zweit");
   if (stand === bannerStand) return;   // laufenden Balken nicht neu starten
   bannerStand = stand;
   $("karussell").hidden = !liste.length;
-  document.querySelector(".banner").hidden = !!liste.length;
+  document.querySelector(".banner").hidden = !!bildBanner().length;
   $("striche").replaceChildren(...liste.map((b, i) => {
     const k = neu("button"); k.type = "button"; k.setAttribute("aria-label", "Banner " + (i + 1)); k.append(neu("i"));
     k.onclick = () => zeigeBanner(i);
@@ -673,6 +703,108 @@ $("menuKnopf").onclick = () => menue(!$("menue").classList.contains("auf"));
 $("menue").addEventListener("click", e => { if (e.target.closest("button")) menue(false); });
 document.addEventListener("click", e => { if (!e.target.closest("#menue, #menuKnopf")) menue(false); });
 document.addEventListener("keydown", e => { if (e.key === "Escape") menue(false); });
+
+// ----- Schalter im Admin -----
+$("spielSchalter").onclick = async () => {
+  $("spielMeldung").textContent = "";
+  try { await schreiben("PUT", "banner/_spiel", !spielAn(), true); }
+  catch (e) { $("spielMeldung").textContent = e.message; }
+};
+
+// ----- Sternenfänger: Sterne fangen, Felsen ausweichen -----
+const lw = $("leinwand"), g = lw.getContext("2d");
+let spiel = null, bild = 0;
+const rekord = () => { try { return Number(localStorage.getItem("nordlicht-rekord")) || 0; } catch (e) { return 0; } };
+const block = (x, y, b, h, farbe) => { g.fillStyle = farbe; g.fillRect(Math.round(x), Math.round(y), b, h); };
+function malen() {
+  block(0, 0, 240, 360, "#0b0e17");
+  const t = performance.now() / 700;
+  ["#66ba8a", "#72cfd4", "#a27cf5"].forEach((farbe, i) => {
+    g.globalAlpha = .28;
+    for (let x = 0; x < 240; x += 8) block(x, 30 + i * 34 + Math.round(Math.sin(x / 34 + t + i * 2) * 4) * 4, 6, 30, farbe);
+    g.globalAlpha = 1;
+  });
+  block(0, 348, 240, 12, "#152336"); block(0, 348, 240, 3, "#66ba8a");
+  if (!spiel) return;
+  for (const d of spiel.dinge) {
+    if (d.stern) { block(d.x - 3, d.y - 9, 6, 18, "#ffe27a"); block(d.x - 9, d.y - 3, 18, 6, "#ffe27a"); block(d.x - 3, d.y - 3, 6, 6, "#fff"); }
+    else { block(d.x - 6, d.y - 9, 12, 18, "#c84b63"); block(d.x - 9, d.y - 6, 18, 12, "#c84b63"); block(d.x - 6, d.y - 6, 6, 6, "#f08a9d"); }
+  }
+  const x = spiel.x;  // der Fänger: ein kleines N
+  block(x - 18, 318, 36, 30, "#152336");
+  block(x - 12, 324, 6, 18, "#fff"); block(x + 6, 324, 6, 18, "#fff"); block(x - 6, 327, 6, 6, "#fff"); block(x, 333, 6, 6, "#fff");
+  block(x - 18, 315, 36, 3, "#8ff0ea");
+}
+const stand = () => $("spielStand").textContent = "Punkte " + (spiel?.punkte || 0) + "  ·  " + "♥".repeat(spiel ? spiel.leben : 3) + "  ·  Rekord " + rekord();
+function schritt(jetzt) {
+  const dt = Math.min(.05, (jetzt - spiel.zeit) / 1000);
+  spiel.zeit = jetzt;
+  const tempo = 90 + Math.min(220, spiel.punkte * 6);
+  spiel.x = Math.max(18, Math.min(222, spiel.x + spiel.richtung * 220 * dt));
+  spiel.warte -= dt;
+  if (spiel.warte <= 0) {
+    spiel.dinge.push({ x: 12 + Math.random() * 216, y: -10, stern: Math.random() < .68 });
+    spiel.warte = Math.max(.32, .8 - spiel.punkte * .012);
+  }
+  spiel.dinge = spiel.dinge.filter(d => {
+    d.y += tempo * dt;
+    if (d.y > 306 && d.y < 344 && Math.abs(d.x - spiel.x) < 24) {
+      if (d.stern) spiel.punkte++; else spiel.leben--;
+      stand();
+      return false;
+    }
+    return d.y < 370;
+  });
+  malen();
+  if (spiel.leben <= 0) return ende();
+  bild = requestAnimationFrame(schritt);
+}
+function info(titel, text, knopf) {
+  $("spielTitel").textContent = titel; $("spielText").textContent = text; $("spielStart").textContent = knopf;
+  $("spielInfo").hidden = false;
+}
+function start() {
+  cancelAnimationFrame(bild);
+  spiel = { x: 120, richtung: 0, dinge: [], punkte: 0, leben: 3, warte: 0, zeit: performance.now() };
+  $("spielInfo").hidden = true;
+  stand();
+  bild = requestAnimationFrame(schritt);
+}
+function ende() {
+  const neuer = spiel.punkte > rekord();
+  if (neuer) try { localStorage.setItem("nordlicht-rekord", spiel.punkte); } catch (e) {}
+  stand();
+  info(neuer ? "Neuer Rekord!" : "Game Over", "Du hast " + spiel.punkte + " Sterne gefangen.", "Nochmal spielen");
+}
+function spielOeffnen() {
+  if (ablauf) ablauf.pause();
+  menue(false);
+  $("spiel").hidden = false;
+  document.body.style.overflow = "hidden";
+  spiel = null; stand(); malen();
+  info("Sternenfänger", "Fange die gelben Sterne und weiche den roten Felsen aus. Wische mit dem Finger oder nutze die Pfeiltasten.", "Start");
+}
+function spielSchliessen() {
+  cancelAnimationFrame(bild); spiel = null;
+  $("spiel").hidden = true;
+  document.body.style.overflow = "";
+  if (ablauf) ablauf.play();
+}
+$("spielStart").onclick = start;
+$("spielZu").onclick = spielSchliessen;
+const zeigen = e => {
+  if (!spiel) return;
+  const r = lw.getBoundingClientRect();
+  spiel.x = Math.max(18, Math.min(222, (e.clientX - r.left) / r.width * 240));
+};
+lw.addEventListener("pointerdown", zeigen);
+lw.addEventListener("pointermove", zeigen);
+document.addEventListener("keydown", e => {
+  if ($("spiel").hidden) return;
+  if (e.key === "Escape") spielSchliessen();
+  if (spiel && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { e.preventDefault(); spiel.richtung = e.key === "ArrowLeft" ? -1 : 1; }
+});
+document.addEventListener("keyup", e => { if (spiel && (e.key === "ArrowLeft" || e.key === "ArrowRight")) spiel.richtung = 0; });
 
 zeigeTab("wiki");
 zeichnen();
